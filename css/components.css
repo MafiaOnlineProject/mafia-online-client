@@ -740,3 +740,47 @@ input:focus {
     justify-self: end;
   }
 }
+
+.chat-form {
+  flex: none;
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.chat-form input {
+  flex: 1;
+  min-width: 0;
+}
+
+.chat-form input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.chat-error {
+  flex: none;
+  min-height: 1.1em;
+  margin-top: 0.3rem;
+  font-size: 0.75rem;
+  color: var(--accent-red);
+}
+
+.chat-msg {
+  font-size: 0.85rem;
+  line-height: 1.4;
+  padding: 0.1rem 0 0.1rem 0.65rem;
+  border-left: 3px solid var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.chat-author {
+  font-weight: 700;
+  margin-right: 0.4rem;
+}
+
+.chat-mafia { border-left-color: var(--accent-red); }
+.chat-mafia .chat-text { color: #fda4af; }
+
+.chat-dead { border-left-color: var(--border-color); opacity: 0.75; }
+.chat-dead .chat-text { font-style: italic; }

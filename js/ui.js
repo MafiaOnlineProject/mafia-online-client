@@ -180,28 +180,73 @@ export function renderChronicle(room) {
   if (!box) return;
 
   const log = room.log || [];
-  const lastId = log.length ? log[log.length - 1].id : 0;
-  const key = `${room.id}:${log.length}:${lastId}`;
-  if (box.dataset.key === key) return; // ничего не изменилось, не трогаем DOM и прокрутку
+  const chat = state.chat?.roomId === room.id ? state.chat : null;
+  const messages = chat ? chat.messages : [];
+
+  const lastLogId = log.length ? log[log.length - 1].id : 0;
+  const lastMsgId = messages.length ? messages[messages.length - 1].id : 0;
+  const key = `${room.id}:${log.length}:${lastLogId}:${messages.length}:${lastMsgId}:${chat?.scope || ''}`;
+  if (box.dataset.key === key) return;
   box.dataset.key = key;
 
   const prevTop = box.scrollTop;
   const wasAtBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
 
+  const entries = [
+    ...log.map((e) => ({ kind: 'log', t: e.at, day: e.day, e })),
+    ...messages.map((m) => ({ kind: 'chat', t: m.at, day: m.day, e: m }))
+  ].sort((a, b) => a.t - b.t);
+
   clearEl(box);
   let currentDay = null;
-  log.forEach((entry) => {
-    if (entry.day !== currentDay) {
-      currentDay = entry.day;
-      box.appendChild(createEl('div', { className: 'chronicle-day-title', text: `День ${entry.day}` }));
+
+  entries.forEach(({ kind, day, e }) => {
+    if (day !== currentDay) {
+      currentDay = day;
+      box.appendChild(createEl('div', {
+        className: 'chronicle-day-title',
+        text: day ? `День ${day}` : 'Комната'
+      }));
     }
+
+    if (kind === 'log') {
+      box.appendChild(createEl('div', {
+        className: `chronicle-entry chronicle-${e.type || 'info'}`,
+        text: formatText(e.text)
+      }));
+      return;
+    }
+
+    const idx = room.players.findIndex((p) => p.id === e.userId);
+    const author = createEl('span', { className: 'chat-author', text: `${e.username}:` });
+    if (idx >= 0) author.style.color = PLAYER_COLORS[idx % PLAYER_COLORS.length];
+
     box.appendChild(createEl('div', {
-      className: `chronicle-entry chronicle-${entry.type || 'info'}`,
-      text: formatText(entry.text)
+      className: `chat-msg chat-${e.channel}`,
+      children: [author, createEl('span', { className: 'chat-text', text: e.text })]
     }));
   });
 
   box.scrollTop = wasAtBottom ? box.scrollHeight : prevTop;
+}
+
+function renderChatInput(room) {
+  const input = qs('#chat-input');
+  const btn = qs('#chat-send-btn');
+  if (!input || !btn) return;
+
+  const labels = {
+    public: 'Сообщение всем…',
+    mafia: 'Тайный чат мафии…',
+    dead: 'Чат выбывших…'
+  };
+  const channel = room.chatChannel;
+
+  input.disabled = !channel;
+  btn.disabled = !channel;
+  input.placeholder = channel
+    ? labels[channel]
+    : room.phase.startsWith('NIGHT_') ? 'Ночью город молчит' : 'Писать нельзя';
 }
 
 export function renderGameRoom(room, onSelectTarget) {
@@ -216,6 +261,7 @@ export function renderGameRoom(room, onSelectTarget) {
   updateTimerDisplay(room.phaseEndsAt);
 
   renderChronicle(room);
+  renderChatInput(room);
 
   let bannerText = room.lastAnnouncement;
   if (!bannerText) {
