@@ -15,7 +15,8 @@ export const DEFAULT_ROOM_SETTINGS = {
   dayDurationSec: 90,
   nightDurationSec: 45,
   enableMistress: true,
-  enableManiac: true
+  enableManiac: true,
+  hideRoles: false
 };
 
 export const PLAYER_COLORS = [

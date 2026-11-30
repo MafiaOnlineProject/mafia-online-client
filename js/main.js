@@ -191,6 +191,7 @@ async function initApp() {
     qs('#setting-night-duration').value = '45';
     qs('#setting-enable-mistress').checked = true;
     qs('#setting-enable-maniac').checked = true;
+    qs('#setting-hide-roles').checked = false;
 
     updateRoleSettingsVisibility();
     createModal.classList.remove('hidden');
@@ -210,6 +211,7 @@ async function initApp() {
     qs('#setting-night-duration').value = String(s.nightDurationSec || 45);
     qs('#setting-enable-mistress').checked = s.enableMistress !== false;
     qs('#setting-enable-maniac').checked = s.enableManiac !== false;
+    qs('#setting-hide-roles').checked = s.hideRoles === true;
     updateRoleSettingsVisibility();
     createModal.classList.remove('hidden');
   };
@@ -242,7 +244,8 @@ async function initApp() {
       dayDurationSec: Number(qs('#setting-day-duration').value),
       nightDurationSec: Number(qs('#setting-night-duration').value),
       enableMistress: qs('#setting-enable-mistress').checked,
-      enableManiac: qs('#setting-enable-maniac').checked
+      enableManiac: qs('#setting-enable-maniac').checked,
+      hideRoles: qs('#setting-hide-roles').checked
     };
 
     if (

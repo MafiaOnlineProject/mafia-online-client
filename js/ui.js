@@ -85,6 +85,8 @@ export function renderWaitingRoom(room, onKickPlayer) {
       infoParts.push(settings.enableManiac ? 'Маньяк: вкл' : 'Маньяк: выкл (3-я Мафия)');
     }
 
+    if (settings.hideRoles) infoParts.push('Роли скрыты');
+
     settingsInfo.textContent = infoParts.join(' :|: ');
   }
 
@@ -339,7 +341,8 @@ export function renderGameRoom(room, onSelectTarget) {
     let statusText = 'В игре';
     if (isGameOver || !player.isAlive) {
       const stateLabel = player.isLeft ? 'Покинул игру' : player.isAlive ? 'Выжил' : 'Выбыл';
-      statusText = `${stateLabel} (${ROLES[player.role]?.name || 'Роль скрыта'})`;
+      const roleName = ROLES[player.role]?.name;
+      statusText = roleName ? `${stateLabel} (${roleName})` : stateLabel;
     } else if (hasAlibi) {
       statusText = 'Алиби (нельзя голосовать)';
     } else if (isRepeatedTarget && isMyTurn) {
