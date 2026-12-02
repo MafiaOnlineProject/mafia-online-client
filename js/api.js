@@ -1,19 +1,34 @@
 import { API_BASE_URL } from './config.js';
 import { state } from './state.js';
 
+const REQUEST_TIMEOUT_MS = 10 * 1000;
+
 async function request(endpoint, option = {}) {
   const headers = { 'Content-Type': 'application/json' };
   if (state.token) {
     headers.Authorization = `Bearer ${state.token}`;
   }
 
-  const res = await fetch(`${API_BASE_URL}${endpoint}`, {
-    ...option,
-    headers: { ...headers, ...(option.headers || {}) }
-  });
+  let res;
+  let data;
+  try {
+    res = await fetch(`${API_BASE_URL}${endpoint}`, {
+      ...option,
+      headers: { ...headers, ...(option.headers || {}) },
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
+    });
+    data = await res.json().catch((e) => {
+      if (e.name === 'SyntaxError') return {};
+      throw e;
+    });
+  } catch (e) {
+    const isTimeout = e.name === 'TimeoutError' || e.name === 'AbortError';
+    throw new Error(isTimeout
+      ? 'Сервер не отвечает, проверьте соединение'
+      : 'Нет связи с сервером');
+  }
 
-  const data = await res.json().catch(() => ({}));
-  if(!res.ok) {
+  if (!res.ok) {
     const err = new Error(data.error || 'Ошибка запроса');
     err.status = res.status;
     err.data = data;
@@ -23,7 +38,7 @@ async function request(endpoint, option = {}) {
   if (data.serverTime) {
     state.clockOffset = data.serverTime - Date.now();
   }
-  
+
   return data;
 }
 
