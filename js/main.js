@@ -19,32 +19,62 @@ function handleSelectTarget(targetId) {
   renderGameRoom(state.currentRoom, handleSelectTarget);
 }
 
+function goToAuth() {
+  clearInterval(syncInterval);
+  clearInterval(timerInterval);
+  lastRoomsJson = '';
+  clearSession();
+  renderHeader();
+  showScreen('screen-auth');
+}
+
 async function safe(fn) {
   try {
     await fn();
   } catch (err) {
-    if (err.status === 401) {
-      clearSession(); renderHeader(); showScreen('screen-auth');
-    } else {
-      alert(err.message || 'Что-то пошло не так');
-    }
+    if (err.status === 401) goToAuth();
+    else alert(err.message || 'Что-то пошло не так');
   }
+}
+
+function setRoom(room) {
+  const prev = state.currentRoom;
+
+  if (room.status === 'WAITING') state.chat = null;
+
+  if (prev?.phase !== room.phase || prev?.dayNumber !== room.dayNumber) {
+    state.selectedTargetId = null;
+  }
+
+  state.currentRoom = room;
+  syncCurrentView();
+}
+
+async function goToLobby() {
+  state.currentRoom = null;
+  state.selectedTargetId = null;
+  showScreen('screen-lobby');
+  await refreshLobby();
+}
+
+async function handleLeave() {
+  if (!state.currentRoom) return;
+  await api.leaveRoom(state.currentRoom.id);
+  await goToLobby();
 }
 
 async function handleKickPlayer(targetId) {
   if (!state.currentRoom) return;
   return safe(async () => {
     const { room } = await api.kickPlayer(state.currentRoom.id, targetId);
-    state.currentRoom = room;
-    syncCurrentView();
+    setRoom(room);
   });
 }
 
 function handleJoinRoom(roomId) {
   return safe(async () => {
     const { room } = await api.joinRoom(roomId);
-    state.currentRoom = room;
-    syncCurrentView();
+    setRoom(room);
   });
 }
 
@@ -72,6 +102,7 @@ async function refreshLobby() {
     lastRoomsJson = nextRoomsJson;
     renderRoomsList(rooms, handleJoinRoom);
   } catch (err) {
+    if (err.status === 401) return goToAuth();
     console.error('Ошибка обновления лобби:', err);
   }
 }
@@ -87,22 +118,14 @@ function startPolling() {
     try {
       if (state.currentRoom) {
         const roomId = state.currentRoom.id;
-        const prevPhase = state.currentRoom.phase;
         const { room } = await api.getRoom(roomId);
-
-        if (room.phase !== prevPhase) {
-          state.selectedTargetId = null;
-          state.actionSubmitted = false;
-        }
         
         if (state.currentRoom?.id !== roomId) return;
 
         const stillInRoom = room.players.some((p) => p.id === state.user?.id && !p.isLeft);
         if (!stillInRoom) {
-          state.currentRoom = null;
-          alert('Вы были исключены из комнаты')
-          showScreen('screen-lobby');
-          await refreshLobby();
+          alert('Вас исключили или вы долго были не в сети')
+          await goToLobby();
           return;
         }
 
@@ -114,20 +137,19 @@ function startPolling() {
           }
         }
 
+        if (state.currentRoom?.id !== roomId) return;
+
         if (JSON.stringify(room) === JSON.stringify(state.currentRoom)) {
           return;
         }
 
-        state.currentRoom = room;
-        syncCurrentView();
+        setRoom(room);
       } else {
         await refreshLobby();
       }
     } catch (err) {
-      if (err.status === 404 || err.status === 401) {
-        state.currentRoom = null;
-        showScreen('screen-lobby');
-      }
+      if (err.status === 401) goToAuth();
+      else if (err.status === 404) await goToLobby();
     } finally {
       pollBusy = false;
     }
@@ -155,8 +177,7 @@ async function initApp() {
       const { token, user } = await api.register(username);
       saveSession(token, user);
       renderHeader();
-      showScreen('screen-lobby');
-      await refreshLobby();
+      await goToLobby();
       startPolling();
     } catch (err) {
       errorEl.textContent = err.message;
@@ -268,53 +289,33 @@ async function initApp() {
 
       input.value = '';
       closeModal();
-      state.currentRoom = res.room;
-      syncCurrentView();
+      setRoom(res.room);
     } catch (err) {
       alert(err.message);
       if (modalMode === 'edit') closeModal();
     }
   });
 
-  qs('#leave-room-btn').addEventListener('click', () => safe(async () => {
-    if (!state.currentRoom) return;
-    await api.leaveRoom(state.currentRoom.id);
-    state.currentRoom = null;
-    showScreen('screen-lobby');
-    await refreshLobby();
-  }));
+  qs('#leave-room-btn').addEventListener('click', () => safe(handleLeave));
 
-  qs('#exit-game-btn').addEventListener('click', () => safe(async () => {
-    if (!state.currentRoom) return;
-    await api.leaveRoom(state.currentRoom.id);
-    state.currentRoom = null;
-    state.selectedTargetId = null;
-    state.actionSubmitted = false;
-    showScreen('screen-lobby');
-    await refreshLobby();
-  }));
+  qs('#exit-game-btn').addEventListener('click', () => safe(handleLeave));
 
   qs('#add-bot-btn').addEventListener('click', () => safe(async () => {
     if (!state.currentRoom) return;
     const { room } = await api.addBot(state.currentRoom.id);
-    state.currentRoom = room;
-    syncCurrentView();
+    setRoom(room);
   }));
 
   qs('#start-game-btn').addEventListener('click', () => safe(async () => {
     if (!state.currentRoom) return;
     const { room } = await api.startGame(state.currentRoom.id);
-    state.currentRoom = room;
-    syncCurrentView();
+    setRoom(room);
   }));
 
   qs('#restart-game-btn').addEventListener('click', () => safe(async () => {
     if (!state.currentRoom) return;
     const { room } = await api.restartGame(state.currentRoom.id);
-    state.currentRoom = room;
-    state.selectedTargetId = null;
-    state.actionSubmitted = false;
-    syncCurrentView();
+    setRoom(room);
   }));
 
   qs('#confirm-action-btn').addEventListener('click', async () => {
@@ -324,21 +325,16 @@ async function initApp() {
 
     try {
       const { room } = await api.sendAction(state.currentRoom.id, state.selectedTargetId);
-      state.actionSubmitted = true;
-      state.currentRoom = room;
-      syncCurrentView();
+      setRoom(room);
     } catch (err) {
-      btn.disabled = false;
       alert(err.message);
       state.selectedTargetId = null;
-      state.actionSubmitted = false;
-      if (state.currentRoom) {
-        try {
-          const { room } = await api.getRoom(state.currentRoom.id);
-          state.currentRoom = room;
-          syncCurrentView();
-        } catch {}
-      }
+      if (!state.currentRoom) return;
+      syncCurrentView();
+      try {
+        const { room } = await api.getRoom(state.currentRoom.id);
+        setRoom(room);
+      } catch {}
     }
   });
 
@@ -368,11 +364,9 @@ async function initApp() {
       saveSession(state.token, user);
       renderHeader();
       if (activeRoom) {
-        state.currentRoom = activeRoom;
-        syncCurrentView();
+        setRoom(activeRoom);
       } else {
-        showScreen('screen-lobby');
-        await refreshLobby();
+        await goToLobby();
       }
       startPolling();
     } catch (err) {

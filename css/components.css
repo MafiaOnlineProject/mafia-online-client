@@ -17,11 +17,6 @@
   gap: 0.85rem;
 }
 
-.inline-form {
-  display: flex;
-  gap: 0.5rem;
-}
-
 input {
   background: var(--bg-elevated);
   border: 1px solid var(--border-color);
@@ -75,12 +70,6 @@ input:focus {
   font-size: 0.85rem;
 }
 
-.btn-large {
-  width: 100%;
-  padding: 0.85rem;
-  font-size: 1.05rem;
-}
-
 .btn-group {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -124,10 +113,6 @@ input:focus {
   justify-content: center;
   padding: 16px;
   z-index: 1000;
-}
-
-.modal-backdrop.hidden {
-  display: none;
 }
 
 .modal-card {
@@ -195,15 +180,6 @@ input:focus {
   justify-content: flex-end;
   gap: 10px;
   margin-top: 6px;
-}
-
-.create-room-row {
-  display: flex;
-  gap: 10px;
-}
-
-.create-room-row input {
-  flex: 1;
 }
 
 .player-seat {
@@ -647,7 +623,6 @@ input:focus {
   .player-seat {
     padding: 8px 4px;
     border-width: 2px;
-    gap: 3px;
   }
 
   .player-seat .avatar {
@@ -672,19 +647,21 @@ input:focus {
     display: none;
   }
 
-  .game-top-bar,
-  .game-header {
+  .game-top-bar {
     gap: 8px;
     padding: 10px 12px;
   }
 
-  .game-top-bar h2,
-  .game-header h2 {
+  .game-top-bar h2 {
     font-size: 1.25rem;
   }
 }
 
 @media (max-width: 400px) {
+  .game-top-bar {
+    font-size: 0.72rem;
+  }
+
   #game-table,
   .game-table {
     gap: 6px;
@@ -699,12 +676,6 @@ input:focus {
   }
 }
 
-@media (max-width: 400px) {
-  .game-top-bar, .game-header {
-    font-size: 0.72rem;
-  }
-}
-
 @media (max-width: 500px) {
   #waiting-players-list {
     gap: 0;
@@ -715,7 +686,7 @@ input:focus {
 }
 
 @media (max-width: 450px) {
-  .game-top-bar h2, .game-header h2 {
+  .game-top-bar h2 {
     font-size: 1.1rem;
   }
   .game-top-bar {

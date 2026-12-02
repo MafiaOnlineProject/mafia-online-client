@@ -2,11 +2,11 @@ const STORAGE_KEY = 'mafia_session';
 
 export const state = {
   token: null,
-  user: null, // { id, username }
-  currentRoom: null, // полный объект комнаты с сервера
-  selectedTargetId: null, // кого игрок выбрал кликом по карточке
-  actionSubmitted: false, // флаг, что ход в текущей фазе уже отправлен
-  clockOffset: 0
+  user: null,
+  currentRoom: null,
+  selectedTargetId: null,
+  clockOffset: 0,
+  chat: null
 };
 
 export function loadSession() {
@@ -32,6 +32,6 @@ export function clearSession() {
   state.user = null;
   state.currentRoom = null;
   state.selectedTargetId = null;
-  state.actionSubmitted = false;
+  state.chat = null;
   localStorage.removeItem(STORAGE_KEY);
 }

@@ -1,5 +1,5 @@
 import { qs, qsa, createEl, clearEl } from './domHelpers.js';
-import { ROLES, DEFAULT_ROOM_SETTINGS, PLAYER_COLORS, PHASES } from './config.js';
+import { ROLES, DEFAULT_ROOM_SETTINGS, PLAYER_COLORS, PHASES, NIGHT_STEPS } from './config.js';
 import { state } from './state.js';
 
 export function showScreen(screenId) {
@@ -158,23 +158,18 @@ export function formatText(text) {
 }
 
 function getNightSleepPrefix(room) {
-  const count = room.players.length;
   const s = { ...DEFAULT_ROOM_SETTINGS, ...room.settings };
 
-  const activePhases = [];
-  if (count >= 8 && s.enableMistress) {
-    activePhases.push({ phase: 'NIGHT_MISTRESS', sleep: 'Любовница засыпает. ' });
-  }
-  activePhases.push({ phase: 'NIGHT_DOCTOR', sleep: 'Доктор засыпает. ' });
-  activePhases.push({ phase: 'NIGHT_MAFIA', sleep: 'Мафия засыпает. ' });
-  if (count >= 12 && s.enableManiac) {
-    activePhases.push({ phase: 'NIGHT_MANIAC', sleep: 'Маньяк засыпает. ' });
-  }
-  activePhases.push({ phase: 'NIGHT_DETECTIVE', sleep: 'Детектив засыпает. ' });
+  const active = NIGHT_STEPS.filter((step) => {
+    if (step.phase === room.phase) return true;
+    if (step.minPlayers && room.players.length < step.minPlayers) return false;
+    if (step.setting && !s[step.setting]) return false;
+    const isDead = room.players.some((p) => p.role === step.role && !p.isAlive);
+    return s.hideRoles || !isDead;
+  });
 
-  const idx = activePhases.findIndex((item) => item.phase === room.phase);
-  if (idx <= 0) return 'Город засыпает. ';
-  return activePhases[idx - 1].sleep;
+  const idx = active.findIndex((step) => step.phase === room.phase);
+  return idx <= 0 ? 'Город засыпает. ' : active[idx - 1].sleep;
 }
 
 export function renderChronicle(room) {
@@ -280,14 +275,12 @@ export function renderGameRoom(room, onSelectTarget) {
   const activeBoss = room.players.find((p) => p.isAlive && p.role === 'MAFIA_BOSS');
   const activeShooter = activeBoss || room.players.find((p) => p.isAlive && p.role === 'MAFIA');
 
-  const alreadyActedOnServer = Boolean(
+  const hasSubmitted = Boolean(
     me &&
       (room.phase === 'DAY_VOTING'
         ? room.dayVotes?.[me.id]
         : phaseCfg.actionKey && room.nightActions?.[phaseCfg.actionKey])
   );
-
-  const hasSubmitted = state.actionSubmitted || alreadyActedOnServer;
 
   let isMyTurn = false;
   if (me && me.isAlive && !isGameOver && !hasSubmitted) {
@@ -344,7 +337,7 @@ export function renderGameRoom(room, onSelectTarget) {
       const roleName = ROLES[player.role]?.name;
       statusText = roleName ? `${stateLabel} (${roleName})` : stateLabel;
     } else if (hasAlibi) {
-      statusText = 'Алиби (нельзя голосовать)';
+      statusText = 'Алиби (нельзя исключить)';
     } else if (isRepeatedTarget && isMyTurn) {
       statusText = 'Выбран прошлой ночью';
     } else if (isMe) {

@@ -1,13 +1,13 @@
 export const API_BASE_URL = 'https://mafiaonline-limtfx.msk1.amvera.tech/api';
 
 export const ROLES = {
-  CIVILIAN: { id: 'CIVILIAN', name: 'Мирный житель', team: 'town' },
-  MAFIA_BOSS: { id: 'MAFIA_BOSS', name: 'Босс Мафии', team: 'mafia' },
-  MAFIA: { id: 'MAFIA', name: 'Мафия', team: 'mafia' },
-  MANIAC: { id: 'MANIAC', name: 'Маньяк', team: 'solo' },
-  MISTRESS: { id: 'MISTRESS', name: 'Любовница', team: 'town' },
-  DOCTOR: { id: 'DOCTOR', name: 'Доктор', team: 'town' },
-  DETECTIVE: { id: 'DETECTIVE', name: 'Детектив', team: 'town' }
+  CIVILIAN: { name: 'Мирный житель' },
+  MAFIA_BOSS: { name: 'Босс Мафии', team: 'mafia' },
+  MAFIA: { name: 'Мафия', team: 'mafia' },
+  MANIAC: { name: 'Маньяк' },
+  MISTRESS: { name: 'Любовница' },
+  DOCTOR: { name: 'Доктор' },
+  DETECTIVE: { name: 'Детектив' }
 };
 
 export const DEFAULT_ROOM_SETTINGS = {
@@ -28,12 +28,10 @@ export const PLAYER_COLORS = [
 
 export const PHASES = {
   WAITING: {
-    id: 'WAITING',
     title: 'Ожидание игроков',
     banner: 'Ожидаем, пока все игроки подключатся к комнате...'
   },
   NIGHT_MISTRESS: {
-    id: 'NIGHT_MISTRESS',
     title: 'Ночь: Ход Любовницы',
     banner: 'Просыпается Любовница и выбирает, к кому пойти в гости...',
     activeRole: 'MISTRESS',
@@ -41,7 +39,6 @@ export const PHASES = {
     prompt: 'Выберите игрока, чтобы заблокировать его способность на эту ночь:'
   },
   NIGHT_DOCTOR: {
-    id: 'NIGHT_DOCTOR',
     title: 'Ночь: Ход Доктора',
     banner: 'Просыпается Доктор и решает, кого спасти...',
     activeRole: 'DOCTOR',
@@ -49,7 +46,6 @@ export const PHASES = {
     prompt: 'Выберите игрока, которого хотите вылечить:'
   },
   NIGHT_MAFIA: {
-    id: 'NIGHT_MAFIA',
     title: 'Ночь: Ход Мафии',
     banner: 'Просыпается Мафия и выходит на охоту...',
     activeRole: ['MAFIA_BOSS', 'MAFIA'],
@@ -57,7 +53,6 @@ export const PHASES = {
     prompt: 'Выберите жертву на эту ночь:'
   },
   NIGHT_MANIAC: {
-    id: 'NIGHT_MANIAC',
     title: 'Ночь: Ход Маньяка',
     banner: 'На охоту выходит Маньяк...',
     activeRole: 'MANIAC',
@@ -65,7 +60,6 @@ export const PHASES = {
     prompt: 'Выберите жертву на эту ночь:'
   },
   NIGHT_DETECTIVE: {
-    id: 'NIGHT_DETECTIVE',
     title: 'Ночь: Ход Детектива',
     banner: 'Просыпается Детектив и ищет преступников...',
     activeRole: 'DETECTIVE',
@@ -73,20 +67,25 @@ export const PHASES = {
     prompt: 'Выберите игрока для проверки его роли:'
   },
   DAY_VOTING: {
-    id: 'DAY_VOTING',
     title: 'День: Обсуждение и голосование',
     banner: 'Город просыпается! Обсудите события ночи и проголосуйте против подозреваемого.',
     activeRole: 'ALL',
     prompt: 'Проголосуйте за исключение игрока из города:'
   },
   DAY_RESULTS: {
-    id: 'DAY_RESULTS',
     title: 'День: Итоги голосования',
     banner: 'Город подводит итоги голосования...'
   },
   GAME_OVER: {
-    id: 'GAME_OVER',
     title: 'Игра окончена',
     banner: 'Партия завершена! Ознакомьтесь с итогами ниже.'
   }
 };
+
+export const NIGHT_STEPS = [
+  { phase: 'NIGHT_MISTRESS', role: 'MISTRESS', sleep: 'Любовница засыпает. ', minPlayers: 8, setting: 'enableMistress' },
+  { phase: 'NIGHT_DOCTOR', role: 'DOCTOR', sleep: 'Доктор засыпает. ' },
+  { phase: 'NIGHT_MAFIA', sleep: 'Мафия засыпает. ' },
+  { phase: 'NIGHT_MANIAC', role: 'MANIAC', sleep: 'Маньяк засыпает. ', minPlayers: 12, setting: 'enableManiac' },
+  { phase: 'NIGHT_DETECTIVE', role: 'DETECTIVE', sleep: 'Детектив засыпает. ' }
+];
