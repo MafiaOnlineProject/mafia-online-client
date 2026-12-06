@@ -54,6 +54,10 @@ async function goToLobby() {
   state.currentRoom = null;
   state.selectedTargetId = null;
   showScreen('screen-lobby');
+
+  qs('#join-code-input').value = '';
+  qs('#join-code-error').textContent = '';
+
   await refreshLobby();
 }
 
@@ -207,6 +211,7 @@ async function initApp() {
     modalSubmitBtn.textContent = 'Создать комнату';
 
     qs('#room-name-input').value = '';
+    qs('#setting-room-type').value = 'public';
     maxPlayersSelect.value = '12';
     qs('#setting-day-duration').value = '90';
     qs('#setting-night-duration').value = '45';
@@ -227,6 +232,7 @@ async function initApp() {
 
     const s = state.currentRoom.settings || {};
     qs('#room-name-input').value = state.currentRoom.name || '';
+    qs('#setting-room-type').value = s.isPrivate ? 'private' : 'public';
     maxPlayersSelect.value = String(s.maxPlayers || 12);
     qs('#setting-day-duration').value = String(s.dayDurationSec || 90);
     qs('#setting-night-duration').value = String(s.nightDurationSec || 45);
@@ -261,6 +267,7 @@ async function initApp() {
     if (!name) return;
 
     const settings = {
+      isPrivate: qs('#setting-room-type').value === 'private',
       maxPlayers: Number(qs('#setting-max-players').value),
       dayDurationSec: Number(qs('#setting-day-duration').value),
       nightDurationSec: Number(qs('#setting-night-duration').value),
@@ -293,6 +300,33 @@ async function initApp() {
     } catch (err) {
       alert(err.message);
       if (modalMode === 'edit') closeModal();
+    }
+  });
+
+  const codeInput = qs('#join-code-input');
+  const codeError = qs('#join-code-error');
+
+  codeInput.addEventListener('input', () => {
+    codeInput.value = codeInput.value.replace(/\D/g, '');
+  });
+
+  qs('#join-code-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const code = codeInput.value.trim();
+    codeError.textContent = '';
+
+    if (!/^\d{4}$/.test(code)) {
+      codeError.textContent = 'Код состоит из 4 цифр';
+      return;
+    }
+
+    try {
+      const { room } = await api.joinByCode(code);
+      codeInput.value = '';
+      setRoom(room);
+    } catch (err) {
+      if (err.status === 401) return goToAuth();
+      codeError.textContent = err.message;
     }
   });
 

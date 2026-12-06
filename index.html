@@ -37,11 +37,15 @@
     <section id="screen-lobby" class="screen hidden">
       <div class="lobby-header">
         <h2>Игровые комнаты</h2>
-        <div class="btn-group">
-          <button id="open-create-modal-btn" type="button" class="btn btn-primary">+ Создать комнату</button>
-          <button id="refresh-rooms-btn" type="button" class="btn btn-secondary">Обновить</button>
-        </div>
+        <button id="open-create-modal-btn" type="button" class="btn btn-primary">+ Создать комнату</button>
       </div>
+
+      <form id="join-code-form" class="join-code" autocomplete="off">
+        <input type="text" id="join-code-input" inputmode="numeric" maxlength="4" placeholder="Код комнаты" required>
+        <button type="submit" class="btn btn-secondary">Подключиться</button>
+      </form>
+      <p id="join-code-error" class="error-text"></p>
+
       <div id="rooms-list" class="rooms-grid"></div>
     </section>
 
@@ -140,6 +144,14 @@
         <label class="setting-item">
           <span>Название комнаты</span>
           <input type="text" id="room-name-input" placeholder="Например: Ночной город" required maxlength="30" />
+        </label>
+
+        <label class="setting-item">
+          <span>Тип комнаты</span>
+          <select id="setting-room-type">
+            <option value="public" selected>Открытая</option>
+            <option value="private">Частная (только по коду)</option>
+          </select>
         </label>
 
         <div class="modal-settings-grid">

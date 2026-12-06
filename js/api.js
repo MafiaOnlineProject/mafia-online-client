@@ -64,6 +64,11 @@ export const api = {
       body: JSON.stringify({ name, settings })
     }),
   joinRoom: (roomId) => request(`/rooms/${roomId}/join`, { method: 'POST' }),
+  joinByCode: (code) =>
+    request('/rooms/join-by-code', {
+      method: 'POST',
+      body: JSON.stringify({ code })
+    }),
   leaveRoom: (roomId) => request(`/rooms/${roomId}/leave`, { method: 'POST' }),
   getRoom: (roomId) => request(`/rooms/${roomId}`),
   addBot: (roomId) => request(`/rooms/${roomId}/add-bot`, { method: 'POST' }),

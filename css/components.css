@@ -755,3 +755,14 @@ input:focus {
 
 .chat-dead { border-left-color: var(--border-color); opacity: 0.75; }
 .chat-dead .chat-text { font-style: italic; }
+
+.join-code {
+  display: flex;
+  gap: 0.5rem;
+  max-width: 360px;
+}
+
+.join-code input {
+  flex: 1;
+  min-width: 0;
+}

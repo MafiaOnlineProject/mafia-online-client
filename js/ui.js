@@ -78,6 +78,9 @@ export function renderWaitingRoom(room, onKickPlayer) {
       `День: ${settings.dayDurationSec}с`,
       `Ночь: ${settings.nightDurationSec}с`
     ];
+
+    infoParts.push(settings.isPrivate ? 'Частная' : 'Открытая');
+
     if (maxPlayers >= 8) {
       infoParts.push(settings.enableMistress ? 'Любовница: вкл' : 'Любовница: выкл');
     }
