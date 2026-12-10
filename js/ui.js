@@ -346,7 +346,7 @@ export function renderGameRoom(room, onSelectTarget) {
     } else if (isMe) {
       statusText = 'Это вы';
     } else if (isMafiaAlly) {
-      statusText = 'Союзник (Мафия)';
+      statusText = `Союзник (${ROLES[player.role]?.name || 'Мафия'})`;
     }
 
     const playerColor = playerColorMap.get(player.id);
@@ -403,6 +403,10 @@ export function renderGameRoom(room, onSelectTarget) {
       idleText = 'Выбор сделан. Ожидайте остальных игроков...';
     } else if (room.phase === 'DAY_RESULTS') {
       idleText = 'Подводим итоги голосования...';
+    } else if (room.phase === 'NIGHT_MAFIA' && (me.role === 'MAFIA_BOSS' || me.role === 'MAFIA')) {
+      idleText = activeBoss
+        ? 'Выбор жертвы делает Босс Мафии. Ожидайте...'
+        : 'Выбор жертвы делает другой мафиози. Ожидайте...';
     } else {
       idleText = 'Сейчас ход других игроков. Ожидайте...';
     }
